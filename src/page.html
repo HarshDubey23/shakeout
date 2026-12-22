@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shakeout: shake the junk out of your phone</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @@SCRIPTS@@; style-src @@STYLES@@; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Plug in an Android phone and see which companies are built into its apps. Shut their eyes with one button and shake the junk out for real. Nothing to install, and everything can be undone.">
+<meta property="og:title" content="Shakeout: see who is watching from inside your phone, then shake them out">
+<meta property="og:description" content="Plug in an Android phone. One web page reads the code of every app, shows you who looks out of it, shuts their eyes and shakes the junk out. Nothing to install.">
+<meta property="og:image" content="https://harshdubey23.github.io/shakeout/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb600">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff3b1f'/%3E%3Ccircle cx='10.500' cy='14' r='6' fill='%23fff'/%3E%3Ccircle cx='21.500' cy='14' r='6' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='16' r='2.600'/%3E%3Ccircle cx='20.500' cy='16' r='2.600'/%3E%3C/svg%3E">
+<style>/*@@FONTS@@*/
+:root{--sun:#ffb600;--ink:#1b1207;--red:#d92508;--paper:#fff8ea;--line:#1b120726;--soft:#5b4014;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 46% 30%,#ffc933 0,#ffb600 52%,#f79a00 100%) fixed;color:var(--ink);font:500 1rem/1.45 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button,summary,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:12px}
+h1,h2,.brand,.big{font-family:"Bagel Fat One",sans-serif;font-weight:400;line-height:.92;letter-spacing:-.012em}
+.top{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.25rem clamp(1rem,3vw,2.5rem);pointer-events:none;z-index:2}
+.top>*{pointer-events:auto}.brand{font-size:1.5rem}
+.quiet{min-height:44px;padding:0 .9rem;border-radius:99px;font-weight:600}.quiet:hover{background:#1b120714}
+.say{position:fixed;left:clamp(1rem,3vw,2.5rem);bottom:clamp(1.25rem,5vh,3.25rem);width:min(27rem,31vw);pointer-events:none;z-index:1}
+.say>*{pointer-events:auto}
+h1{font-size:clamp(2.6rem,5.4vw,5.4rem);text-wrap:balance;pointer-events:none}
+.say p{margin:1.1rem 0 1.4rem;max-width:25rem;text-wrap:pretty;pointer-events:none}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem}
+.go{min-height:56px;padding:0 1.5rem;border-radius:18px;background:var(--ink);color:#fff;font-weight:700;font-size:1.06rem;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+.go:hover{transform:translateY(-2px) rotate(-1deg)}.go:active{transform:scale(.97)}.go[disabled]{opacity:.55;transform:none;cursor:default}
+.go.alt{background:var(--paper);color:var(--ink)}
+.side{position:fixed;right:clamp(1rem,3vw,2.5rem);top:5rem;bottom:clamp(1.25rem,5vh,3.25rem);width:min(22rem,27vw);display:flex;flex-direction:column;background:var(--paper);border-radius:26px;overflow:hidden;z-index:2}
+.side header{padding:1.25rem 1.35rem 1rem}
+.big{font-size:3.7rem;font-variant-numeric:tabular-nums}
+.side header p{font-weight:600}.side small{color:var(--soft);font-size:.86rem;line-height:1.35;display:block}
+.lists{overflow:auto;flex:1;overscroll-behavior:contain;border-top:1.5px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-height:52px;padding:.3rem 1.35rem;font-weight:700;position:sticky;top:0;background:var(--paper);z-index:1}
+summary::-webkit-details-marker{display:none}summary:focus-visible{outline-offset:-4px}
+summary b{font-variant-numeric:tabular-nums}
+details{border-bottom:1.5px solid var(--line)}details>small{padding:0 1.35rem .7rem}
+li{list-style:none}ul{padding:0 0 .6rem}
+.row{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;align-items:center;padding:.5rem 1.35rem;min-height:48px}
+label.row{cursor:pointer}.row:hover{background:#1b12070a}
+.row strong{font-weight:600;overflow-wrap:anywhere}.row small{grid-column:1}
+.row input{appearance:none;width:46px;height:28px;border-radius:99px;background:#1b120733;position:relative;transition:background .18s;cursor:pointer;grid-row:1/span 2;grid-column:2}
+.row input::after{content:"";position:absolute;inset:4px auto auto 4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.2,.9,.2,1)}
+.row input:checked{background:var(--red)}.row input:checked::after{transform:translateX(18px)}
+.pill{min-height:44px;padding:0 .95rem;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:.9rem;grid-row:1/span 2;grid-column:2}
+.who{display:grid;grid-template-columns:18px 1fr auto;gap:.1rem .7rem;align-items:center;width:100%;text-align:left;padding:.55rem 1.35rem;min-height:48px}.who:hover,.who:focus-visible{background:#1b12070f}.who:focus-visible{outline-offset:-4px}.who i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 5px #fffdf6,0 0 0 1.5px var(--ink)}.who small{grid-column:2/4}.who b{font-weight:600;font-size:.9rem}
+#l-eyes>.wide{margin:0 1.35rem 1rem;width:calc(100% - 2.7rem)}
+.tag{position:fixed;z-index:3;pointer-events:none;background:var(--ink);color:#fff;border-radius:14px;padding:.55rem .85rem;max-width:17rem;font-size:.9rem;left:0;top:0}.tag small{display:block;color:#ffe2a0}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:.8rem 1.15rem;max-width:min(34rem,92vw);z-index:9;font-weight:600}
+dialog{margin:auto;border:0;border-radius:30px;background:var(--paper);color:var(--ink);padding:clamp(1.3rem,3vw,2.2rem);width:min(40rem,94vw);max-height:92vh}
+dialog::backdrop{background:#1b1207b8}
+dialog h2{text-wrap:balance;font-size:clamp(2rem,4vw,2.9rem);margin-bottom:1.1rem;padding-right:3rem}
+.x{position:absolute;right:1rem;top:1rem;width:48px;height:48px;border-radius:50%;font-size:1.5rem;line-height:1}.x:hover{background:#1b120712}
+ol{padding:0;counter-reset:s;display:grid;gap:1rem;margin-bottom:1.3rem}
+ol>li{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem .9rem;align-items:start}
+ol>li::before{content:counter(s);font:400 1.4rem/2.6rem "Bagel Fat One";text-align:center;border-radius:12px;background:var(--sun);height:2.6rem;grid-row:1/span 3}
+ol strong{display:block}
+.makers{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0}.makers button{min-height:44px;padding:0 .85rem;border-radius:12px;background:#1b120712;font-weight:600;font-size:.92rem}.makers [aria-pressed=true]{background:var(--ink);color:#fff}
+.pick{display:inline-flex;align-items:center;cursor:pointer}.pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+#file{width:min(34rem,94vw)}#file.alarm{background:#ffdfd6}#found ul{padding:.9rem 0}#found li{padding:.5rem 0;border-top:1.5px solid var(--line);font-weight:600}#found small{color:var(--soft);overflow-wrap:anywhere}
+.stuck summary{padding:0;position:static;background:none}.stuck{border:0;margin-top:.6rem}.stuck li{font-size:.92rem;padding:.3rem 0 .3rem 1.1rem;list-style:disc inside;text-indent:-1.1rem}
+.note{color:var(--soft);font-size:.9rem;margin-top:1rem}.bad{background:#ffdfd6;border-radius:16px;padding:.8rem 1rem;margin-bottom:1rem;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:1000px),(max-aspect-ratio:1/1){
+.top{padding:.8rem 1rem}.top .quiet{padding:0 .55rem;font-size:.94rem}
+.say{left:0;right:0;top:4.2rem;bottom:auto;width:auto;padding:0 1.1rem;text-align:center}.say p{display:none}
+h1{font-size:clamp(2.1rem,10vw,3.8rem)}
+.acts{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));justify-content:center;padding:0 1rem}.go{min-height:52px;padding:0 1.15rem;font-size:1rem}
+.side{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:24px 24px 0 0;max-height:62vh}.side header{padding:.75rem 1.2rem;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 .8rem;min-height:62px}.side header small{display:none}.big{font-size:2.2rem}
+.side:not(.up) .lists{display:none}}
+@media (min-width:1001px) and (min-aspect-ratio:1/1){#more{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="top"><span class="brand">Shakeout</span><div><label class="quiet pick">Check an app file<input class="sr" type="file" id="apk"></label><button class="quiet" id="sound" aria-pressed="true">Sound on</button></div></div>
+<main class="say">
+<h1 id="title">Shake the junk out of your phone</h1>
+<p id="lead">Plug it in. This page reads the code of every app on it, shows you who is watching from inside and shuts their eyes. The junk it came with falls out for real, and every piece can go back in.</p>
+<div class="acts"><button class="go" id="main">Plug in my phone</button><button class="go alt" id="second">Shake this one first</button></div>
+</main>
+<aside class="side" id="side" aria-label="What is in the phone">
+<header><div class="big" id="count">0</div><p id="what"></p><button class="quiet" id="more" aria-expanded="false">See all</button><small id="whose"></small></header>
+<div class="lists" id="lists"></div>
+</aside>
+<div class="tag" id="tag" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<dialog id="plug" aria-labelledby="plugt">
+<button class="x" data-close aria-label="Close">×</button>
+<h2 id="plugt">Three things, once</h2>
+<div class="bad" id="cannot" hidden></div>
+<ol>
+<li><div><strong>Let your phone be plugged in</strong><div class="makers" id="makers"></div><small id="how"></small></div></li>
+<li><div><strong>Connect the cable</strong><small>One that carries data. If the phone asks what to use USB for, pick file transfer.</small></div></li>
+<li><div><strong>Press the button, pick your phone, then tap Allow on it</strong><small>The page reads the list of apps and the code inside them. It changes only what you press a button for. It never opens your photos, messages or files.</small></div></li>
+</ol>
+<div class="acts2"><button class="go" id="find">Find my phone</button> <button class="go alt" id="send" hidden>Send this page to my computer</button></div>
+<details class="stuck"><summary>My phone isn’t in the list</summary><ul><li>Try another cable. Many only charge.</li><li>Unlock the phone, pull the notification shade down, tap the USB line and pick file transfer.</li><li>Close Android Studio and any other phone program on this computer.</li><li>On Windows, a few phones also need their maker’s USB driver. Search for your brand and “USB driver”, on the maker’s own site.</li></ul></details>
+<p class="note">Everything happens between this page and your cable. The page is not allowed to send anything anywhere. When you're done, turn USB debugging off again.</p>
+</dialog>
+<dialog id="file" aria-labelledby="filet">
+<button class="x" data-close aria-label="Close">×</button>
+<h2 id="filet"></h2>
+<div id="found"></div>
+<p class="note">Read right here on this computer. The file was not run and not sent anywhere.</p>
+</dialog>
+<script>//@@UI@@</script>
+</body>
+</html>

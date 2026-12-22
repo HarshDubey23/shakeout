@@ -1,0 +1,20 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { read, sort, drop, back, state, LOOK } from '../src/core.js'; import { demo } from '../src/demo.js';
+const junk = JSON.parse(readFileSync(new URL('../data/junk.json', import.meta.url), 'utf8'));
+const say = (parts = {}) => Object.entries({ model: '\nXiaomi\n23021RAA2Y\n14', on: list('com.miui.msa.global com.whatsapp com.android.chrome com.miui.home com.android.settings com.miui.notes'), off: '', came: list('com.miui.msa.global com.android.chrome com.miui.home com.android.settings com.miui.notes'), all: '', ...parts }).map(([k, v]) => `@@${k}\n${v}`).join('\n');
+function list(ids) { return ids.split(' ').map(p => 'package:' + p).join('\n'); }
+
+test('reads a phone, Windows line ends included', () => { const p = read(say().replaceAll('\n', '\r\n')); assert.equal(p.name, 'Xiaomi 23021RAA2Y'); assert.equal(p.android, '14'); assert.equal(p.on.length, 6); });
+test('an empty answer is an error, not a clean phone', () => assert.throws(() => read(say({ on: '' })), /Unlock it/));
+test('known ads fall, notes are asked about, the rest is never offered', () => { const s = sort(read(say()), junk); assert.deepEqual(s.falls.map(a => a.id), ['com.miui.msa.global']); assert.deepEqual(s.ask.map(a => a.id), ['com.miui.notes']); });
+test('an app the owner installed is never offered, even when the list knows it', () => { assert.ok(junk['com.whatsapp']); const s = sort(read(say()), junk); assert.ok(![...s.falls, ...s.ask].some(a => a.id === 'com.whatsapp')); });
+test('whatever is in use stays: home screen, keyboard, default apps, accessibility', () => {
+  const offered = extra => sort(read(say(extra)), junk).ask.map(a => a.id); assert.deepEqual(offered({}), ['com.miui.notes']);
+  for (const extra of [{ home: 'priority=0\ncom.miui.notes/.Launcher' }, { roles: 'SMS com.miui.notes\nDIALER ' }, { keys: 'com.miui.notes/.Ime' }, { access: 'com.miui.notes/.Help:com.x.y/.Z' }]) assert.deepEqual(offered(extra), [], JSON.stringify(extra));
+});
+test('strangers: from outside a store, with what they can do', () => { const p = read(say({ guests: 'package:com.whatsapp  installer=com.android.vending\npackage:com.wedding.invite  installer=com.google.android.packageinstaller\npackage:org.side.load  installer=null', sms: 'com.wedding.invite', admins: 'ComponentInfo{com.wedding.invite/com.wedding.invite.Admin}' })); assert.deepEqual(p.guests, [{ id: 'com.wedding.invite', can: ['sms', 'admin'] }, { id: 'org.side.load', can: [] }]); });
+test('what was shaken out before is remembered, what someone else switched off is not ours', () => { const s = sort(read(say({ off: list('com.miui.analytics com.other.app'), log: 'com.miui.analytics\ncom.miui.analytics' })), junk); assert.deepEqual(s.out.map(a => a.id), ['com.miui.analytics']); });
+test('nothing but a package name ever reaches a command', () => { for (const bad of ['a.b; reboot', '$(reboot).x', 'com.a.b\nreboot', 'com', '', '--user', 'com.a b']) for (const f of [drop, back, state]) assert.throws(() => f(bad), /Not a package name/, bad); });
+test('looking never changes anything', () => assert.doesNotMatch(LOOK, /disable|uninstall|install-existing|pm (clear|enable|grant|revoke)|\brm\b|settings put|>(?! ?\/dev\/null)/));
+test('the list only holds real package names, and nothing the phone needs falls by itself', () => { for (const id of Object.keys(junk)) assert.match(id, /^[A-Za-z]\w*(\.\w+)+$/); for (const id of ['com.xiaomi.location.fused', 'com.miui.misightservice', 'com.xiaomi.touchservice', 'com.xiaomi.metoknlp', 'com.miui.securitycenter', 'com.miui.securityadd', 'com.xiaomi.finddevice', 'com.miui.home']) assert.ok(!junk[id], id + ' must never be offered'); for (const id of ['com.android.settings', 'com.android.phone', 'com.android.systemui', 'com.google.android.gms', 'com.android.vending']) assert.ok(!junk[id]?.[2], id); });
+test('the made-up phone has junk, a stranger and something to ask about', async () => { const p = await demo().look(), s = sort(p, junk); assert.ok(s.falls.length >= 15 && s.ask.length >= 3); assert.equal(p.guests[0].can.length, 2); });

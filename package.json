@@ -1,0 +1,23 @@
+{
+  "name": "shakeout",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/core.test.mjs test/watchers.test.mjs",
+    "e2e": "node --test test/e2e.mjs",
+    "phone": "node --test --test-concurrency=1 test/phone.test.mjs test/eyes.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/bagel-fat-one": "^5.3.1",
+    "@yume-chan/adb": "^2.6.4",
+    "@yume-chan/adb-credential-web": "^2.1.0",
+    "@yume-chan/adb-daemon-webusb": "^2.3.2",
+    "@yume-chan/stream-extra": "^2.6.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.64.1",
+    "three": "^0.188.0"
+  }
+}
