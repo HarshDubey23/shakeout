@@ -14,7 +14,7 @@ Every app is a zip with its program inside. The phone searches each program for 
 
 This tells you whose code is built in. It can't tell you what that code sends, or whether the app ever runs it.
 
-"Shut their eyes" sets Android's own Private DNS to [AdGuard's free server](https://adguard-dns.io/en/public-dns.html), which doesn't answer for known ad and tracking addresses. The page then asks the phone which of nine such servers it can still find, and tells you the count. On the test phone seven were gone. Meta's stayed, because the same address also logs people in. AdGuard sees which servers your phone looks up, as your internet provider does today. If the phone loses its internet, the page puts the old setting back by itself.
+"Shut their eyes" sets Android's own Private DNS to [AdGuard's free server](https://adguard-dns.io/en/public-dns.html), which doesn't answer for known ad and tracking addresses. The page then asks the phone which of nine such servers it can still find, and tells you the count. On the test phone seven were gone. Meta's stayed, because the same address also logs people in. AdGuard sees which servers your phone looks up, as your internet provider does today. If the phone loses its internet, the page puts the old setting back by itself. Redmi, POCO and Xiaomi phones may refuse until "USB debugging (Security settings)" is on too; the page says so.
 
 ## Somebody sent you an app?
 

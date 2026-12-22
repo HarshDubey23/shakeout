@@ -70,7 +70,7 @@ export const readXray = text => text.split('\n').map(l => l.trim().slice(1)).fil
 
 // Shutting their eyes: Android's own "Private DNS" setting. What was there before is kept on the phone first; if that can't be written, nothing is changed.
 const WAS = '/sdcard/Download/shakeout-dns.txt', NOW = 'm=$(settings get global private_dns_mode); s=$(settings get global private_dns_specifier)'; // into words first: Android won't let settings write to that file itself
-export const shut = `${NOW}; { [ "$m/$s" = "hostname/${SHUT}" ] || printf '%s\\n%s\\n' "$m" "$s" > ${WAS}; } && settings put global private_dns_specifier ${SHUT} && settings put global private_dns_mode hostname`;
+export const shut = `${NOW}; { [ "$m/$s" = "hostname/${SHUT}" ] || printf '%s\\n%s\\n' "$m" "$s" > ${WAS}; } && settings put global private_dns_specifier ${SHUT} && settings put global private_dns_mode hostname; ${NOW}; echo "$m/$s"`;
 export const unshut = `${NOW}; if [ "$s" = "${SHUT}" ]; then m=; s=; { read -r m; read -r s; } < ${WAS}; case "$m" in hostname|off|opportunistic) settings put global private_dns_mode "$m";; *) settings delete global private_dns_mode;; esac; case "$s" in ''|null|*[!A-Za-z0-9.-]*) settings delete global private_dns_specifier;; *) settings put global private_dns_specifier "$s";; esac; rm -f ${WAS}; fi >/dev/null 2>&1; ${NOW}; echo "$m/$s"`;
 
 const PLAIN = 'www.wikipedia.org'; // no ads there: if this one is gone too, the phone has lost the internet and not just its trackers
@@ -78,6 +78,7 @@ export const TRY = ['googleads.g.doubleclick.net', 'app-measurement.com', 'ads.m
 export const reach = `for h in ${TRY.join(' ')}; do { ping -c 1 -W 2 $h 2>&1 | head -1 | grep -E '^PING' | grep -qvE '[(](127[.]|0[.]0[.]0[.]0)' && echo $h; } & done; wait`;
 export async function shutEyes(run, wait = 1500) { // the phone itself is asked which servers it can still find, before and after
   const found = async () => new Set((await run(reach)).split('\n').map(l => l.trim())), before = await found(); if (!before.has(PLAIN)) return { ok: false, offline: true };
-  await run(shut); let after; for (let i = 0; i < 6; i++) { await new Promise(r => setTimeout(r, wait)); after = await found(); if (after.has(PLAIN) && after.size < before.size) return { ok: true, cut: before.size - after.size, of: before.size - 1 }; }
+  if (!(await run(shut)).endsWith('hostname/' + SHUT)) { await run(unshut); return { ok: false, refused: true }; } // Xiaomi says no until one more switch is on
+  let after; for (let i = 0; i < 6; i++) { await new Promise(r => setTimeout(r, wait)); after = await found(); if (after.has(PLAIN) && after.size < before.size) return { ok: true, cut: before.size - after.size, of: before.size - 1 }; }
   await run(unshut); return { ok: false };
 }

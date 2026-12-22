@@ -25,7 +25,7 @@ let ears, noise, lastKnock = 0;
 function hear() { if (ears || !sound || !globalThis.AudioContext) return; ears = new AudioContext(); noise = ears.createBuffer(1, 4410, 44100); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); }
 function knock(k) { if (!ears || !sound || ears.currentTime - lastKnock < .018) return; lastKnock = ears.currentTime; const s = ears.createBufferSource(), f = ears.createBiquadFilter(), g = ears.createGain(); s.buffer = noise; s.playbackRate.value = .7 + Math.random() * .7; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1900; f.Q.value = 2.4; g.gain.value = Math.min(1, k) * .55; s.connect(f).connect(g).connect(ears.destination); s.start(); }
 
-let toastEnd; const toast = text => { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastEnd); toastEnd = setTimeout(() => $('toast').hidden = true, 5200); };
+let toastEnd; const toast = text => { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastEnd); toastEnd = setTimeout(() => $('toast').hidden = true, Math.max(5200, text.length * 65)); };
 
 const events = {
   knock,
@@ -82,7 +82,7 @@ async function xray(p) { // app by app, two at a time, while everything else goe
   freshEyes(); await Promise.all([work(), work()]); if (p === phone) { scene.scan(false); tell(); }
 }
 async function shut() { const p = phone, b = [$('main'), $('lids')]; for (const x of b) if (x) { x.disabled = true; x.textContent = 'Shutting them…'; } let r = {}; await (line = line.then(async () => { try { r = await p.shut(); } catch { /* the cable came out */ } })); $('main').disabled = false; if (p !== phone) return;
-  if (!r.ok) { tell(); return toast(r.offline ? 'Your phone is offline right now. Connect it to the internet, then try again.' : 'Your phone lost the internet with that on, so I put it back the way it was.'); } proof = r; seen.blind = true; scene.shut(true); if (stage !== 'open') { stage = 'shut'; scene.arm(false); } tell(); }
+  if (!r.ok) { tell(); return toast(r.offline ? 'Your phone is offline right now. Connect it to the internet, then try again.' : r.refused ? 'Your phone didn’t let me change that, so nothing changed. On a Redmi, POCO or Xiaomi, turn on “USB debugging (Security settings)” in Developer options and press the button again. Turn it off when you’re done.' : 'Your phone lost the internet with that on, so I put it back the way it was.'); } proof = r; seen.blind = true; scene.shut(true); if (stage !== 'open') { stage = 'shut'; scene.arm(false); } tell(); }
 async function unshut() { let ok = false; try { ok = await phone.unshut(); } catch { /* told below */ } if (ok) { seen.blind = false; scene.shut(false); if (stage === 'shut') stage = 'done'; } else toast('That didn’t work. On the phone, search Settings for “Private DNS” and set it to Automatic.'); tell(); }
 
 // ---- moving along

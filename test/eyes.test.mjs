@@ -10,3 +10,7 @@ test('shuts trackers out, the web still works, and the setting goes back to what
 });
 test('an owner’s own choice of private DNS comes back exactly', async () => { await run('settings put global private_dns_mode off; settings put global private_dns_specifier dns.google'); await run(shut); assert.equal(await run(unshut), 'off/dns.google'); });
 test('undoing without having shut anything changes nothing', async () => { await run('settings put global private_dns_mode off; settings put global private_dns_specifier dns.google'); assert.equal(await run(unshut), 'off/dns.google'); });
+test('like a Redmi without the extra switch: refused, said so, nothing changed', async () => {
+  const was = await now(), no = 'settings() { case "$1" in put|delete) echo "java.lang.SecurityException: Permission denial: writing to settings requires:android.permission.WRITE_SECURE_SETTINGS" >&2; return 255;; *) command settings "$@";; esac; }; ';
+  assert.deepEqual(await shutEyes(c => run(no + c)), { ok: false, refused: true }); assert.equal(await now(), was);
+});

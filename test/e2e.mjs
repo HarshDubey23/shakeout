@@ -58,6 +58,9 @@ test('eyes: they open where the X-ray finds somebody, one button shuts them all,
 test('if shutting their eyes costs the phone its internet, the page says it put things back', async () => {
   const page = await open(); await page.evaluate(() => shakeout.show({ ...shakeout.demo(), real: true, shut: async () => ({ ok: false }) })); await page.waitForFunction(() => document.getElementById('lids')); await page.click('#lids'); await until(page, 'toast', 'put it back the way it was'); assert.equal(await words(page, 'title'), 'Found the junk'); assert.ok(await eyes(page) > 0);
 });
+test('a phone that refuses the setting is told which switch to turn on', async () => {
+  const page = await open(); await page.evaluate(() => shakeout.show({ ...shakeout.demo(), real: true, shut: async () => ({ ok: false, refused: true }) })); await page.waitForFunction(() => document.getElementById('lids')); await page.click('#lids'); await until(page, 'toast', 'Security settings'); await page.waitForFunction(() => shakeout.scene.eyes() > 0); await page.waitForTimeout(6000); assert.ok(await page.locator('#toast').isVisible(), 'long words stay long enough to read');
+});
 test('an app file somebody sent is opened on the spot', async () => {
   const page = await open(), file = n => fileURLToPath(new URL('files/' + n, import.meta.url)); await page.setInputFiles('#apk', file('thief.apk')); await until(page, 'filet', 'Don’t trust'); assert.match(await words(page, 'found'), /madeup\.wedding\.invitation.*Telegram.*read your texts.*Meta is built in/s);
   await page.click('#file [data-close]'); await page.setInputFiles('#apk', file('notebook.apk')); await until(page, 'filet', 'No thief'); await page.click('#file [data-close]'); await page.setInputFiles('#apk', fileURLToPath(import.meta.url)); await until(page, 'filet', 'can’t read'); assert.match(await words(page, 'found'), /isn’t an Android app/); assert.deepEqual(page.bad, []); assert.deepEqual(asked, []);
